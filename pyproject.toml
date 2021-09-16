@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spectraldiff"
+version = "0.1.0"
+description = "STFT audio spectrum comparator, instantaneous FFT slice inspector, and cutoff analyzer."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Lorenzo Perez" }
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: End Users/Desktop",
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+    "soundfile>=0.12.1",
+    "librosa>=0.10.0",
+    "PyQt6>=6.5.0",
+    "pyqtgraph>=0.13.0",
+]
+
+[project.urls]
+Homepage = "https://lorenhey.github.io/SpectralDiff/"
+Repository = "https://github.com/lorenhey/SpectralDiff"
+
+[project.scripts]
+spectraldiff = "spectraldiff.main:main"
+
+[tool.setuptools.packages.find]
+include = ["spectraldiff*"]
