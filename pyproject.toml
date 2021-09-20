@@ -4,14 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spectraldiff"
-version = "0.1.0"
-description = "STFT audio spectrum comparator, instantaneous FFT slice inspector, and cutoff analyzer."
+version = "0.8.0"
+description = "Visor de espectrogramas STFT de audio, comparación A/B y análisis de corte espectral. / Audio STFT spectrogram viewer, A/B comparison, and cutoff analysis tool."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [
-    { name = "Lorenzo Perez" }
-]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -30,7 +27,6 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://lorenhey.github.io/SpectralDiff/"
 Repository = "https://github.com/lorenhey/SpectralDiff"
 
 [project.scripts]

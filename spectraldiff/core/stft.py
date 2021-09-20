@@ -1,3 +1,5 @@
+"""Cálculo de STFT normalizada por ventana en dBFS. / Window-normalized STFT computation in dBFS."""
+
 import numpy as np
 import librosa
 from scipy.signal import get_window

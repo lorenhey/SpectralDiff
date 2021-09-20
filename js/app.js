@@ -1,7 +1,7 @@
 /**
- * app.js - SpectralDiff Browser Workbench Controller
- * Drives synthetic STFT analysis, synchronized spectrogram/FFT slice plots,
- * cross-correlation readouts, report export, and System/Dark/Light theming.
+ * app.js - Controlador de la interfaz web de SpectralDiff / SpectralDiff Browser Workbench Controller
+ * Conduce el análisis STFT sintético, gráficos sincronizados, lecturas de correlación cruzada,
+ * exportación de informes, idioma ES/EN y tema Sistema/Oscuro/Claro.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -14,10 +14,201 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   var THEME_STORAGE_KEY = 'spectraldiff-theme';
+  var LANG_STORAGE_KEY = 'spectraldiff-lang';
   var FFT_SIZE = 512;
   var HOP_SIZE = 128;
 
+  var I18N = {
+    es: {
+      subtitle: 'Comparador de espectro de audio STFT y analizador de corte espectral',
+      headerSource: 'Código en GitHub',
+      langGroupAria: 'Idioma',
+      langLabel: 'Idioma:',
+      themeGroupAria: 'Tema de color',
+      themeLabel: 'Tema:',
+      themeSystem: 'Sistema',
+      themeDark: 'Oscuro',
+      themeLight: 'Claro',
+      sidebarAria: 'Controles y mediciones',
+      signalPairLegend: 'Par de señales de prueba (A vs B)',
+      presetLabel: 'Caso sintético de referencia',
+      presetMp3: 'MP3 128 kbps — corte abrupto en 16 kHz (48 kHz)',
+      presetUpsample: 'CD remuestreado en contenedor 96 kHz — límite 22 kHz',
+      presetEq: 'EQ high-shelf (+4 dB > 10 kHz) + zumbido de 50 Hz',
+      presetClip: 'Limitador con recorte duro (dispersión armónica)',
+      presetClean: 'Copia sin pérdida idéntica (referencia nula)',
+      paramWindow: 'Ventana',
+      paramHop: 'Salto (75% solap.)',
+      paramBin: 'Resolución (Δf)',
+      paramWinDur: 'Duración ventana (T)',
+      headingMeasurements: 'Parámetros medidos',
+      rowSampleRate: 'Frec. muestreo (f<sub>s</sub>)',
+      rowNyquist: 'Nyquist (f<sub>s</sub> / 2)',
+      rowEffBw: 'Ancho de banda efectivo',
+      rowCutoff: 'Corte detectado',
+      rowCutoffPers: 'Persistencia del corte',
+      rowAlignLag: 'Retardo alineación (τ*)',
+      rowAlignGain: 'Delta de ganancia RMS',
+      rowAlignPol: 'Polaridad de señal',
+      sectionsNavAria: 'Secciones del documento',
+      headingSections: 'Secciones',
+      navEvidence: 'Evidencia diagnóstica',
+      navSpectrograms: 'Espectrogramas (A, B, B − A)',
+      navInspector: 'Corte FFT instantáneo',
+      navAlignment: 'Alineación por correlación cruzada',
+      navReport: 'Informe técnico y exportación',
+      navDesktop: 'Aplicación de escritorio',
+      sec1Title: '1. Evidencia diagnóstica',
+      sec2Title: '2. Espectrogramas y diferencia espectral',
+      btnUnlock: 'Liberar',
+      captionSpecA: '<strong>Referencia (A)</strong> — Fuente sin procesar · Escala Magma (−100 a −10 dBFS)',
+      ariaSpecA: 'Espectrograma de referencia A',
+      captionSpecB: '<strong>Objetivo (B)</strong> — Señal analizada · Magma (−100 a −10 dBFS)',
+      ariaSpecB: 'Espectrograma objetivo B',
+      captionSpecDiff: '<strong>Diferencia (B − A)</strong> — Azul: −24 dB · Neutro: 0 dB · Rojo: +24 dB',
+      ariaSpecDiff: 'Espectrograma de diferencia B menos A',
+      sec3Title: '3. Corte FFT instantáneo',
+      ariaInspector: 'Comparación de magnitud FFT instantánea entre A y B',
+      ariaReadoutTable: 'Lectura espectral en el cursor',
+      colTimeFrame: 'Tiempo (trama)',
+      colFreq: 'Frecuencia',
+      colRefA: 'Referencia (A)',
+      colTgtB: 'Objetivo (B)',
+      colDelta: 'Delta (B − A)',
+      methodNoteDelta: '<strong>Lectura de Δ(t, f):</strong> Se define como <code>Δ(t, f) = L<sub>B</sub>(t, f) − L<sub>A</sub>(t, f)</code> en dB. Una diferencia sostenida <code>≤ −60 dB</code> por encima de una frecuencia fija es compatible con un filtro pasa-bajos abrupto o truncamiento de un códec con pérdida; las diferencias positivas en bandas altas reflejan ecualización tipo shelf o distorsión armónica no lineal.',
+      sec4Title: '4. Alineación temporal y de ganancia por correlación cruzada',
+      sec4Note: 'Retardo en el dominio del tiempo, relación RMS y verificación de polaridad',
+      ariaAlignTable: 'Mediciones de alineación',
+      colEstLag: 'Retardo estimado (τ*)',
+      colTimeOffset: 'Desplazamiento temporal',
+      colRmsGain: 'Diferencia de ganancia RMS',
+      colPolarity: 'Polaridad detectada',
+      colSearchWin: 'Ventana de búsqueda',
+      searchWindowVal: '±400 muestras (tramo de 0.5 s)',
+      ariaFormula: 'Fórmula de correlación cruzada discreta',
+      methodNoteAlign: 'Antes de comparar espectros o calcular un residuo temporal, la señal objetivo <var>B</var> se contrasta contra la referencia <var>A</var> mediante correlación cruzada discreta. El pico de retardo <var>τ*</var> detecta retardos fijos de inicialización de códecs (como el retardo de 576 muestras del codificador MP3), inversión de polaridad (giro de fase de 180°) y diferencias de nivel RMS.',
+      sec5Title: '5. Informe técnico y exportación',
+      btnCopyReport: 'Copiar Markdown',
+      btnCopied: 'Copiado',
+      btnExportMd: 'Descargar .md',
+      btnExportJson: 'Descargar .json',
+      reportAreaLabel: 'Informe técnico generado',
+      sec6Title: '6. Aplicación de escritorio (archivos de audio locales)',
+      desktopNote: 'Este banco de trabajo en navegador ejecuta el motor STFT autónomo en JavaScript (<code>js/spectral-engine.js</code>) completamente sin conexión sobre pares sintéticos deterministas. Para inspeccionar grabaciones locales WAV, FLAC, MP3, OGG o AIFF directamente desde disco con gráficos multirresolución en PyQtGraph y pruebas de anulación de residuo, ejecutá la aplicación de escritorio en Python desde el repositorio:',
+      footerPrimary: '<strong>SpectralDiff</strong> — Código original, pruebas, archivos sintéticos, documentación e interfaz web dedicados al <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">Dominio Público (CC0 1.0 Universal)</a>. Ver <a href="LICENSE">LICENSE</a>.',
+      footerMeta: 'Todos los cálculos se ejecutan localmente en el navegador sin solicitudes de red externas. Las dependencias Python externas del cliente de escritorio (NumPy, SciPy, SoundFile/libsndfile, Librosa, PyQt6, PyQtGraph, colorcet) conservan sus respectivas licencias.',
+      cursorLive: 'Cursor: seguimiento libre (clic en cualquier gráfico para fijar)',
+      cursorLockedPrefix: 'Cursor fijado en t = ',
+      sliceMetaFrame: 'Trama #',
+      sliceMetaAt: ' en t = ',
+      sliceMetaCursor: ' s · cursor en ',
+      none: 'Ninguno',
+      samplesShort: 'mstr',
+      samplesLong: 'muestras',
+      polNormal: '+1 (Normal)',
+      polInverted: '−1 (Invertida 180°)',
+      polInvertedPlain: '-1 (Invertida)',
+      legendRef: 'Referencia (A)',
+      legendTgt: 'Objetivo (B)',
+      methodLimitation: 'Nota metodológica: la detección de corte compara la energía media y por trama frente a un piso de −85 dBFS; la evidencia espectral por sí sola no prueba con certeza el origen del códec.'
+    },
+    en: {
+      subtitle: 'STFT audio spectrum comparator and cutoff analyzer',
+      headerSource: 'Source on GitHub',
+      langGroupAria: 'Language',
+      langLabel: 'Language:',
+      themeGroupAria: 'Color theme',
+      themeLabel: 'Theme:',
+      themeSystem: 'System',
+      themeDark: 'Dark',
+      themeLight: 'Light',
+      sidebarAria: 'Controls and measurements',
+      signalPairLegend: 'Test signal pair (A vs B)',
+      presetLabel: 'Synthetic benchmark case',
+      presetMp3: 'MP3 128 kbps — 16 kHz brickwall cutoff (48 kHz)',
+      presetUpsample: 'Upsampled CD in 96 kHz container — 22 kHz limit',
+      presetEq: 'High-shelf EQ (+4 dB > 10 kHz) + 50 Hz hum',
+      presetClip: 'Hard-clipped limiter (harmonic splatter)',
+      presetClean: 'Identical lossless copy (null baseline)',
+      paramWindow: 'Window',
+      paramHop: 'Hop (75% ovlp)',
+      paramBin: 'Freq. bin (Δf)',
+      paramWinDur: 'Window length (T)',
+      headingMeasurements: 'Measured parameters',
+      rowSampleRate: 'Sample rate (f<sub>s</sub>)',
+      rowNyquist: 'Nyquist (f<sub>s</sub> / 2)',
+      rowEffBw: 'Effective bandwidth',
+      rowCutoff: 'Detected cutoff',
+      rowCutoffPers: 'Cutoff persistence',
+      rowAlignLag: 'Align lag (τ*)',
+      rowAlignGain: 'RMS gain delta',
+      rowAlignPol: 'Signal polarity',
+      sectionsNavAria: 'Document sections',
+      headingSections: 'Sections',
+      navEvidence: 'Diagnostic evidence',
+      navSpectrograms: 'Spectrograms (A, B, B − A)',
+      navInspector: 'Instantaneous FFT slice',
+      navAlignment: 'Cross-correlation alignment',
+      navReport: 'Technical report & export',
+      navDesktop: 'Desktop application',
+      sec1Title: '1. Diagnostic evidence',
+      sec2Title: '2. Spectrograms and spectral difference',
+      btnUnlock: 'Unlock',
+      captionSpecA: '<strong>Reference (A)</strong> — Unprocessed source · Magma intensity scale (−100 to −10 dBFS)',
+      ariaSpecA: 'Reference spectrogram A',
+      captionSpecB: '<strong>Target (B)</strong> — Investigated signal · Magma (−100 to −10 dBFS)',
+      ariaSpecB: 'Target spectrogram B',
+      captionSpecDiff: '<strong>Difference (B − A)</strong> — Blue: −24 dB · Neutral: 0 dB · Red: +24 dB',
+      ariaSpecDiff: 'Difference spectrogram B minus A',
+      sec3Title: '3. Instantaneous FFT slice',
+      ariaInspector: 'Instantaneous FFT magnitude comparison between A and B',
+      ariaReadoutTable: 'Crosshair spectral readout',
+      colTimeFrame: 'Time (frame)',
+      colFreq: 'Frequency',
+      colRefA: 'Reference (A)',
+      colTgtB: 'Target (B)',
+      colDelta: 'Delta (B − A)',
+      methodNoteDelta: '<strong>Reading Δ(t, f):</strong> Defined as <code>Δ(t, f) = L<sub>B</sub>(t, f) − L<sub>A</sub>(t, f)</code> in dB. A sustained delta of <code>≤ −60 dB</code> above a fixed frequency is consistent with brickwall low-pass filtering or lossy codec truncation; positive deltas in upper bands reflect shelving equalization or nonlinear harmonic distortion.',
+      sec4Title: '4. Cross-correlation temporal and gain alignment',
+      sec4Note: 'Time-domain lag, RMS level ratio, and polarity check',
+      ariaAlignTable: 'Alignment measurements',
+      colEstLag: 'Estimated lag (τ*)',
+      colTimeOffset: 'Time offset',
+      colRmsGain: 'RMS gain difference',
+      colPolarity: 'Detected polarity',
+      colSearchWin: 'Search window',
+      searchWindowVal: '±400 samples (0.5 s slice)',
+      ariaFormula: 'Discrete cross-correlation formula',
+      methodNoteAlign: 'Before comparing spectra or computing a time-domain residual, target signal <var>B</var> is checked against reference <var>A</var> via discrete cross-correlation. The peak lag <var>τ*</var> detects fixed codec priming delays (such as the 576-sample MP3 encoder delay), inverted polarity (180° phase flip), and RMS loudness offsets.',
+      sec5Title: '5. Technical report and export',
+      btnCopyReport: 'Copy Markdown',
+      btnCopied: 'Copied',
+      btnExportMd: 'Download .md',
+      btnExportJson: 'Download .json',
+      reportAreaLabel: 'Generated technical report',
+      sec6Title: '6. Desktop application (local audio files)',
+      desktopNote: 'This browser workbench runs the standalone JavaScript STFT engine (<code>js/spectral-engine.js</code>) entirely offline against deterministic synthetic test pairs. To inspect local WAV, FLAC, MP3, OGG, or AIFF recordings directly from disk with multi-resolution PyQtGraph plotting and residual null testing, run the Python desktop application from the repository:',
+      footerPrimary: '<strong>SpectralDiff</strong> — Original code, tests, synthetic fixtures, documentation, and web interface dedicated to the <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">Public Domain (CC0 1.0 Universal)</a>. See <a href="LICENSE">LICENSE</a>.',
+      footerMeta: 'All calculations run locally in your browser with zero external network requests. External Python dependencies of the desktop client (NumPy, SciPy, SoundFile/libsndfile, Librosa, PyQt6, PyQtGraph, colorcet) remain under their respective licenses.',
+      cursorLive: 'Cursor: live hover (click any plot to lock time)',
+      cursorLockedPrefix: 'Cursor locked at t = ',
+      sliceMetaFrame: 'Frame #',
+      sliceMetaAt: ' at t = ',
+      sliceMetaCursor: ' s · cursor at ',
+      none: 'None',
+      samplesShort: 'spl',
+      samplesLong: 'samples',
+      polNormal: '+1 (Normal)',
+      polInverted: '−1 (Inverted 180°)',
+      polInvertedPlain: '-1 (Inverted)',
+      legendRef: 'Reference (A)',
+      legendTgt: 'Target (B)',
+      methodLimitation: 'Method note: cutoff detection checks mean and per-frame energy against a −85 dBFS floor; spectral evidence alone cannot prove codec provenance with certainty.'
+    }
+  };
+
   var state = {
+    lang: 'es',
     activePresetKey: 'mp3_128k',
     sampleRate: 48000,
     track: null,
@@ -38,6 +229,64 @@ document.addEventListener('DOMContentLoaded', function () {
       levelDiffDb: 0.0
     }
   };
+
+  function t(key) {
+    var dict = I18N[state.lang] || I18N.es;
+    return dict[key] !== undefined ? dict[key] : (I18N.es[key] || key);
+  }
+
+  // --- Language controller (ES default, EN second, 100% offline) ---
+  var langButtons = document.querySelectorAll('[data-lang-choice]');
+
+  function getStoredLang() {
+    try {
+      var v = localStorage.getItem(LANG_STORAGE_KEY);
+      if (v === 'es' || v === 'en') return v;
+    } catch (e) {}
+    return 'es';
+  }
+
+  function applyLanguage(lang, persist) {
+    var valid = (lang === 'en' || lang === 'es') ? lang : 'es';
+    state.lang = valid;
+    document.documentElement.setAttribute('lang', valid);
+    if (persist) {
+      try { localStorage.setItem(LANG_STORAGE_KEY, valid); } catch (e) {}
+    }
+
+    langButtons.forEach(function (btn) {
+      var active = btn.getAttribute('data-lang-choice') === valid;
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-html');
+      el.innerHTML = t(key);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-aria');
+      el.setAttribute('aria-label', t(key));
+    });
+
+    if (state.stftRef) {
+      updateInspectorReadout();
+      updateEvidenceUI();
+      updateAlignmentUI();
+      updateCursorBanner();
+      updateReportUI();
+      redrawAll();
+    }
+  }
+
+  langButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyLanguage(btn.getAttribute('data-lang-choice'), true);
+    });
+  });
 
   // --- Theme controller (System default, classic pure white / pure black) ---
   var themeButtons = document.querySelectorAll('[data-theme-choice]');
@@ -120,11 +369,11 @@ document.addEventListener('DOMContentLoaded', function () {
       var a = MAGMA_STOPS[i];
       var b = MAGMA_STOPS[i + 1];
       if (norm >= a[0] && norm <= b[0]) {
-        var t = (norm - a[0]) / (b[0] - a[0]);
+        var tFrac = (norm - a[0]) / (b[0] - a[0]);
         return [
-          Math.round(a[1] + t * (b[1] - a[1])),
-          Math.round(a[2] + t * (b[2] - a[2])),
-          Math.round(a[3] + t * (b[3] - a[3]))
+          Math.round(a[1] + tFrac * (b[1] - a[1])),
+          Math.round(a[2] + tFrac * (b[2] - a[2])),
+          Math.round(a[3] + tFrac * (b[3] - a[3]))
         ];
       }
     }
@@ -192,8 +441,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var sliceMeta = document.getElementById('insp-slice-meta');
     if (sliceMeta) {
       sliceMeta.textContent =
-        'Frame #' + insp.activeFrameIdx + ' at t = ' + insp.activeTimeSec.toFixed(3) +
-        ' s · cursor at ' + (insp.activeFreqHz / 1e3).toFixed(2) + ' kHz';
+        t('sliceMetaFrame') + insp.activeFrameIdx + t('sliceMetaAt') + insp.activeTimeSec.toFixed(3) +
+        t('sliceMetaCursor') + (insp.activeFreqHz / 1e3).toFixed(2) + ' kHz';
     }
   }
 
@@ -201,11 +450,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!cursorStateText || !btnUnlockCursor) return;
     if (state.cursorLocked) {
       cursorStateText.textContent =
-        'Cursor locked at t = ' + state.inspector.activeTimeSec.toFixed(3) +
+        t('cursorLockedPrefix') + state.inspector.activeTimeSec.toFixed(3) +
         ' s, f = ' + (state.inspector.activeFreqHz / 1e3).toFixed(2) + ' kHz';
       btnUnlockCursor.hidden = false;
     } else {
-      cursorStateText.textContent = 'Cursor: live hover (click any plot to lock time)';
+      cursorStateText.textContent = t('cursorLive');
       btnUnlockCursor.hidden = true;
     }
   }
@@ -249,6 +498,29 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('val-nyquist').textContent = (state.sampleRate / 2e3).toFixed(1) + ' kHz';
   }
 
+  function getLocalizedFindings(audit) {
+    if (state.lang !== 'es') {
+      return audit.findings.slice();
+    }
+    var list = [];
+    if (audit.cutoff.hasCutoff && audit.cutoff.persistence > 0.85) {
+      var cfKhz = audit.cutoff.cutoffFreqKhz;
+      var pct = Math.round(audit.cutoff.persistence * 100);
+      if (cfKhz >= 14.5 && cfKhz <= 16.8) {
+        list.push('Corte abrupto en 16 kHz detectado (persistencia ' + pct + '%). Característico del filtro pasa-bajos psicoacústico de MP3 a 128 kbps.');
+      } else if (cfKhz >= 18.5 && cfKhz <= 19.8) {
+        list.push('Corte abrupto en 19-20 kHz detectado (persistencia ' + pct + '%). Característico de codificación MP3 a 256-320 kbps.');
+      } else if (cfKhz >= 21.0 && cfKhz <= 22.5 && state.sampleRate >= 88200) {
+        list.push('Corte abrupto en 22.05 kHz detectado en alta frecuencia de muestreo (' + (state.sampleRate / 1e3) + ' kHz). El archivo está remuestreado desde audio CD 44.1 kHz y carece de contenido por encima de 22 kHz.');
+      } else {
+        list.push('Corte de altas frecuencias detectado en ' + cfKhz.toFixed(1) + ' kHz.');
+      }
+    } else {
+      list.push('Energía espectral continua extendiéndose hacia Nyquist (' + audit.effectiveBandwidthKhz.toFixed(1) + ' kHz efectivos). Sin corte abrupto.');
+    }
+    return list;
+  }
+
   function updateEvidenceUI() {
     var audit = state.auditTgt;
     var titleEl = document.getElementById('verdict-title-text');
@@ -257,44 +529,90 @@ document.addEventListener('DOMContentLoaded', function () {
     var findingsEl = document.getElementById('findings-list');
 
     var isAlert = false;
+    var isEs = state.lang === 'es';
 
     if (audit.verdict === 'FAKE_UPSAMPLED_HIRES' || (state.sampleRate >= 88200 && audit.cutoff.hasCutoff && audit.cutoff.cutoffFreqKhz <= 22.5)) {
-      titleEl.textContent = 'Band-limited content inside a ' + (state.sampleRate / 1e3).toFixed(1) + ' kHz container';
-      badgeEl.textContent = '[BAND-LIMITED UPSAMPLE]';
-      descEl.textContent = 'Measurement: nominal Nyquist is ' + (state.sampleRate / 2e3).toFixed(1) +
-        ' kHz, while significant spectral energy ends near ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
-        ' kHz across ' + Math.round(audit.cutoff.persistence * 100) +
-        '% of frames. Interpretation: compatible with a lower-sample-rate source (44.1/48 kHz) subsequently resampled to ' +
-        (state.sampleRate / 1e3).toFixed(0) + ' kHz.';
+      if (isEs) {
+        titleEl.textContent = 'Contenido limitado en banda dentro de un contenedor de ' + (state.sampleRate / 1e3).toFixed(1) + ' kHz';
+        badgeEl.textContent = '[REMUESTREO LIMITADO]';
+        descEl.textContent = 'Medición: Nyquist nominal es ' + (state.sampleRate / 2e3).toFixed(1) +
+          ' kHz, mientras la energía espectral significativa termina cerca de ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
+          ' kHz en el ' + Math.round(audit.cutoff.persistence * 100) +
+          '% de las tramas. Interpretación: compatible con una fuente de menor frecuencia de muestreo (44.1/48 kHz) remuestreada a ' +
+          (state.sampleRate / 1e3).toFixed(0) + ' kHz.';
+      } else {
+        titleEl.textContent = 'Band-limited content inside a ' + (state.sampleRate / 1e3).toFixed(1) + ' kHz container';
+        badgeEl.textContent = '[BAND-LIMITED UPSAMPLE]';
+        descEl.textContent = 'Measurement: nominal Nyquist is ' + (state.sampleRate / 2e3).toFixed(1) +
+          ' kHz, while significant spectral energy ends near ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
+          ' kHz across ' + Math.round(audit.cutoff.persistence * 100) +
+          '% of frames. Interpretation: compatible with a lower-sample-rate source (44.1/48 kHz) subsequently resampled to ' +
+          (state.sampleRate / 1e3).toFixed(0) + ' kHz.';
+      }
       isAlert = true;
     } else if (audit.verdict === 'LOSSY_MP3_128K') {
-      titleEl.textContent = 'Persistent low-pass cutoff near ' + audit.cutoff.cutoffFreqKhz.toFixed(1) + ' kHz';
-      badgeEl.textContent = '[LOW-PASS CUTOFF]';
-      descEl.textContent = 'Measurement: spectral energy above ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
-        ' kHz drops below −85 dBFS in ' + Math.round(audit.cutoff.persistence * 100) +
-        '% of frames. Interpretation: compatible with a lossy perceptual encoder (e.g., MP3 128 kbps).';
+      if (isEs) {
+        titleEl.textContent = 'Corte pasa-bajos persistente cerca de ' + audit.cutoff.cutoffFreqKhz.toFixed(1) + ' kHz';
+        badgeEl.textContent = '[CORTE PASA-BAJOS]';
+        descEl.textContent = 'Medición: la energía espectral por encima de ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
+          ' kHz cae por debajo de −85 dBFS en el ' + Math.round(audit.cutoff.persistence * 100) +
+          '% de las tramas. Interpretación: compatible con un codificador perceptual con pérdida (p. ej., MP3 128 kbps).';
+      } else {
+        titleEl.textContent = 'Persistent low-pass cutoff near ' + audit.cutoff.cutoffFreqKhz.toFixed(1) + ' kHz';
+        badgeEl.textContent = '[LOW-PASS CUTOFF]';
+        descEl.textContent = 'Measurement: spectral energy above ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
+          ' kHz drops below −85 dBFS in ' + Math.round(audit.cutoff.persistence * 100) +
+          '% of frames. Interpretation: compatible with a lossy perceptual encoder (e.g., MP3 128 kbps).';
+      }
       isAlert = true;
     } else if (audit.verdict === 'LOSSY_MP3_320K') {
-      titleEl.textContent = 'High-frequency roll-off near ' + audit.cutoff.cutoffFreqKhz.toFixed(1) + ' kHz';
-      badgeEl.textContent = '[UPPER-BAND CUTOFF]';
-      descEl.textContent = 'Measurement: energy terminates near ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
-        ' kHz with ' + Math.round(audit.cutoff.persistence * 100) +
-        '% frame persistence. Interpretation: compatible with high-bitrate lossy encoding.';
+      if (isEs) {
+        titleEl.textContent = 'Atenuación abrupta de agudos cerca de ' + audit.cutoff.cutoffFreqKhz.toFixed(1) + ' kHz';
+        badgeEl.textContent = '[CORTE EN BANDA ALTA]';
+        descEl.textContent = 'Medición: la energía termina cerca de ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
+          ' kHz con una persistencia del ' + Math.round(audit.cutoff.persistence * 100) +
+          '% de las tramas. Interpretación: compatible con codificación con pérdida de tasa alta.';
+      } else {
+        titleEl.textContent = 'High-frequency roll-off near ' + audit.cutoff.cutoffFreqKhz.toFixed(1) + ' kHz';
+        badgeEl.textContent = '[UPPER-BAND CUTOFF]';
+        descEl.textContent = 'Measurement: energy terminates near ' + audit.cutoff.cutoffFreqKhz.toFixed(1) +
+          ' kHz with ' + Math.round(audit.cutoff.persistence * 100) +
+          '% frame persistence. Interpretation: compatible with high-bitrate lossy encoding.';
+      }
       isAlert = true;
     } else if (state.activePresetKey === 'analog_eq_shelf') {
-      titleEl.textContent = 'High-shelf gain elevation and 50 Hz mains component';
-      badgeEl.textContent = '[SPECTRAL DEVIATION]';
-      descEl.textContent = 'Measurement: Difference spectrogram shows approximately +4 dB elevation above 10 kHz relative to reference A, plus a continuous narrowband line at 50 Hz.';
+      if (isEs) {
+        titleEl.textContent = 'Elevación high-shelf y componente de red de 50 Hz';
+        badgeEl.textContent = '[DESVIACIÓN ESPECTRAL]';
+        descEl.textContent = 'Medición: el espectrograma de diferencia muestra una elevación aproximada de +4 dB por encima de 10 kHz respecto de la referencia A, junto con una línea estrecha continua en 50 Hz.';
+      } else {
+        titleEl.textContent = 'High-shelf gain elevation and 50 Hz mains component';
+        badgeEl.textContent = '[SPECTRAL DEVIATION]';
+        descEl.textContent = 'Measurement: Difference spectrogram shows approximately +4 dB elevation above 10 kHz relative to reference A, plus a continuous narrowband line at 50 Hz.';
+      }
     } else if (state.activePresetKey === 'clipped_master') {
-      titleEl.textContent = 'Broadband upper-harmonic splatter from hard clipping';
-      badgeEl.textContent = '[NONLINEAR DISTORTION]';
-      descEl.textContent = 'Measurement: elevated broadband energy across upper frequency bins in B − A without an isolated low-pass shelf. Interpretation: consistent with waveform flat-topping / hard limiting.';
+      if (isEs) {
+        titleEl.textContent = 'Dispersión armónica de banda ancha por recorte duro';
+        badgeEl.textContent = '[DISTORSIÓN NO LINEAL]';
+        descEl.textContent = 'Medición: energía de banda ancha elevada en bins superiores de B − A sin un corte pasa-bajos aislado. Interpretación: compatible con recorte de picos / limitación dura.';
+      } else {
+        titleEl.textContent = 'Broadband upper-harmonic splatter from hard clipping';
+        badgeEl.textContent = '[NONLINEAR DISTORTION]';
+        descEl.textContent = 'Measurement: elevated broadband energy across upper frequency bins in B − A without an isolated low-pass shelf. Interpretation: consistent with waveform flat-topping / hard limiting.';
+      }
       isAlert = true;
     } else {
-      titleEl.textContent = 'Continuous spectrum up to effective Nyquist limit';
-      badgeEl.textContent = '[FULL BANDWIDTH]';
-      descEl.textContent = 'Measurement: target spectrum matches reference A with no persistent brickwall cutoff below Nyquist (effective bandwidth ' +
-        audit.effectiveBandwidthKhz.toFixed(1) + ' kHz).';
+      if (isEs) {
+        titleEl.textContent = 'Espectro continuo hasta el límite efectivo de Nyquist';
+        badgeEl.textContent = '[ANCHO DE BANDA COMPLETO]';
+        descEl.textContent = 'Medición: el espectro objetivo coincide con la referencia A sin cortes abruptos persistentes por debajo de Nyquist (ancho de banda efectivo ' +
+          audit.effectiveBandwidthKhz.toFixed(1) + ' kHz).';
+      } else {
+        titleEl.textContent = 'Continuous spectrum up to effective Nyquist limit';
+        badgeEl.textContent = '[FULL BANDWIDTH]';
+        descEl.textContent = 'Measurement: target spectrum matches reference A with no persistent brickwall cutoff below Nyquist (effective bandwidth ' +
+          audit.effectiveBandwidthKhz.toFixed(1) + ' kHz).';
+      }
     }
 
     badgeEl.classList.toggle('is-alert', isAlert);
@@ -302,20 +620,20 @@ document.addEventListener('DOMContentLoaded', function () {
     // Populate measured findings list
     if (findingsEl) {
       findingsEl.innerHTML = '';
-      audit.findings.forEach(function (item) {
+      getLocalizedFindings(audit).forEach(function (item) {
         var li = document.createElement('li');
         li.textContent = item;
         findingsEl.appendChild(li);
       });
       var limLi = document.createElement('li');
-      limLi.textContent = 'Method note: cutoff detection checks mean and per-frame energy against a −85 dBFS floor; spectral evidence alone cannot prove codec provenance with certainty.';
+      limLi.textContent = t('methodLimitation');
       findingsEl.appendChild(limLi);
     }
 
     // Sidebar table
     document.getElementById('val-eff-bw').textContent = audit.effectiveBandwidthKhz.toFixed(1) + ' kHz';
     var cutoffCell = document.getElementById('val-cutoff-freq');
-    cutoffCell.textContent = audit.cutoff.hasCutoff ? audit.cutoff.cutoffFreqKhz.toFixed(1) + ' kHz' : 'None';
+    cutoffCell.textContent = audit.cutoff.hasCutoff ? audit.cutoff.cutoffFreqKhz.toFixed(1) + ' kHz' : t('none');
     cutoffCell.classList.toggle('value-alert', audit.cutoff.hasCutoff);
     document.getElementById('val-cutoff-pers').textContent = audit.cutoff.hasCutoff
       ? Math.round(audit.cutoff.persistence * 100) + '%'
@@ -325,15 +643,15 @@ document.addEventListener('DOMContentLoaded', function () {
   function updateAlignmentUI() {
     var al = state.alignment;
     if (!al) return;
-    var lagStr = al.lagSamples + ' spl (' + al.lagMs.toFixed(2) + ' ms)';
+    var lagStr = al.lagSamples + ' ' + t('samplesShort') + ' (' + al.lagMs.toFixed(2) + ' ms)';
     var gainStr = formatSigned(al.gainDb, 2, 'dB');
-    var polStr = al.polarity > 0 ? '+1 (Normal)' : '−1 (Inverted 180°)';
+    var polStr = al.polarity > 0 ? t('polNormal') : t('polInverted');
 
     document.getElementById('val-align-lag').textContent = lagStr;
     document.getElementById('val-align-gain').textContent = gainStr;
     document.getElementById('val-align-pol').textContent = polStr;
 
-    document.getElementById('align-table-lag').textContent = al.lagSamples + ' samples';
+    document.getElementById('align-table-lag').textContent = al.lagSamples + ' ' + t('samplesLong');
     document.getElementById('align-table-ms').textContent = al.lagMs.toFixed(3) + ' ms';
     document.getElementById('align-table-gain').textContent = gainStr;
     document.getElementById('align-table-pol').textContent = polStr;
@@ -416,10 +734,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var cbX = plotX + plotW + 10;
     var cbW = 10;
     for (var cy = 0; cy < plotH; cy++) {
-      var t = 1 - cy / Math.max(1, plotH - 1);
+      var tFrac = 1 - cy / Math.max(1, plotH - 1);
       var cRgb = isDiff
-        ? diffDbToRgb(-24 + t * 48)
-        : dbToMagmaRgb(-100 + t * 90, -100, -10);
+        ? diffDbToRgb(-24 + tFrac * 48)
+        : dbToMagmaRgb(-100 + tFrac * 90, -100, -10);
       ctx.fillStyle = 'rgb(' + cRgb[0] + ',' + cRgb[1] + ',' + cRgb[2] + ')';
       ctx.fillRect(cbX, plotY + cy, cbW, 1);
     }
@@ -619,12 +937,12 @@ document.addEventListener('DOMContentLoaded', function () {
     ctx.fillStyle = refHex;
     ctx.fillRect(padL, 11, 14, 2.5);
     ctx.fillStyle = fgHex;
-    ctx.fillText('Reference (A)', padL + 19, 12);
+    ctx.fillText(t('legendRef'), padL + 19, 12);
 
     ctx.fillStyle = tgtHex;
-    ctx.fillRect(padL + 115, 11, 14, 2.5);
+    ctx.fillRect(padL + 122, 11, 14, 2.5);
     ctx.fillStyle = fgHex;
-    ctx.fillText('Target (B)', padL + 134, 12);
+    ctx.fillText(t('legendTgt'), padL + 141, 12);
 
     ctx.restore();
   }
@@ -712,8 +1030,41 @@ document.addEventListener('DOMContentLoaded', function () {
     var al = state.alignment;
     var binWidth = state.sampleRate / FFT_SIZE;
     var winMs = (FFT_SIZE / state.sampleRate) * 1e3;
+    var findings = getLocalizedFindings(audit);
 
-    var md = [
+    if (state.lang === 'es') {
+      return [
+        '# SpectralDiff — Informe Técnico de Análisis',
+        'Generado: ' + dateIso + ' UTC',
+        'Escenario: `' + state.activePresetKey + '`',
+        '',
+        '## 1. Mediciones Espectrales y Evidencia',
+        '- Código de clasificación del motor: `' + audit.verdict + '` (confianza heurística: ' + audit.confidence + ')',
+        '- Frecuencia de muestreo: ' + state.sampleRate + ' Hz (Nyquist: ' + (state.sampleRate / 2e3).toFixed(1) + ' kHz)',
+        '- Ancho de banda efectivo (> -85 dBFS): ' + audit.effectiveBandwidthKhz.toFixed(2) + ' kHz',
+        '- Corte detectado: ' + (audit.cutoff.hasCutoff
+          ? audit.cutoff.cutoffFreqKhz.toFixed(2) + ' kHz (persistencia por trama: ' + Math.round(audit.cutoff.persistence * 100) + '%)'
+          : 'No detectado'),
+        '',
+        '### Hallazgos',
+        findings.map(function (f) { return '- ' + f; }).join('\n'),
+        '',
+        '## 2. Alineación por Correlación Cruzada (A vs B)',
+        '- Desplazamiento (lag): ' + al.lagSamples + ' muestras (' + al.lagMs.toFixed(3) + ' ms)',
+        '- Diferencia de ganancia RMS: ' + (al.gainDb >= 0 ? '+' : '') + al.gainDb.toFixed(2) + ' dB',
+        '- Polaridad: ' + (al.polarity > 0 ? '+1 (Normal)' : t('polInvertedPlain')),
+        '',
+        '## 3. Configuración STFT',
+        '- Tamaño FFT (N): ' + FFT_SIZE + ' muestras',
+        '- Salto (H): ' + HOP_SIZE + ' muestras',
+        '- Ventana: Hann (T = ' + winMs.toFixed(2) + ' ms, df = ' + binWidth.toFixed(2) + ' Hz)',
+        '- Delta medio en banda media (B - A): ' + (state.stftDiff
+          ? state.stftDiff.meanDiff[Math.floor(state.stftDiff.numBins / 2)].toFixed(2) + ' dB'
+          : 'N/D')
+      ].join('\n');
+    }
+
+    return [
       '# SpectralDiff — Technical Analysis Report',
       'Generated: ' + dateIso + ' UTC',
       'Scenario: `' + state.activePresetKey + '`',
@@ -727,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', function () {
         : 'None detected'),
       '',
       '### Findings',
-      audit.findings.map(function (f) { return '- ' + f; }).join('\n'),
+      findings.map(function (f) { return '- ' + f; }).join('\n'),
       '',
       '## 2. Cross-Correlation Alignment (A vs B)',
       '- Lag offset: ' + al.lagSamples + ' samples (' + al.lagMs.toFixed(3) + ' ms)',
@@ -741,9 +1092,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '- Mid-band mean delta (B - A): ' + (state.stftDiff
         ? state.stftDiff.meanDiff[Math.floor(state.stftDiff.numBins / 2)].toFixed(2) + ' dB'
         : 'N/A')
-    ];
-
-    return md.join('\n');
+    ].join('\n');
   }
 
   function updateReportUI() {
@@ -757,9 +1106,8 @@ document.addEventListener('DOMContentLoaded', function () {
       updateReportUI();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(reportArea.value).then(function () {
-          var orig = btnCopyReport.textContent;
-          btnCopyReport.textContent = 'Copied';
-          setTimeout(function () { btnCopyReport.textContent = orig; }, 1600);
+          btnCopyReport.textContent = t('btnCopied');
+          setTimeout(function () { btnCopyReport.textContent = t('btnCopyReport'); }, 1600);
         });
       }
     });
@@ -801,7 +1149,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Initialize theme state and initial synthetic pair
+  // Initialize language, theme state, and initial synthetic pair
+  applyLanguage(getStoredLang(), false);
   applyTheme(getStoredTheme(), false);
   loadTrackScenario('mp3_128k');
 });

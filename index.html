@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="es" data-theme="system">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SpectralDiff — STFT Audio Spectrum Comparator</title>
-  <meta name="description" content="Quantitative STFT spectrogram comparator, instantaneous FFT slice inspector, cross-correlation aligner, and spectral cutoff analyzer.">
+  <title>SpectralDiff — Comparador de espectro de audio STFT / STFT Audio Spectrum Comparator</title>
+  <meta name="description" content="Comparador cuantitativo de espectrogramas STFT, inspector de corte FFT instantáneo, alineador por correlación cruzada y analizador de corte espectral. / Quantitative STFT spectrogram comparator, instantaneous FFT slice inspector, cross-correlation aligner, and spectral cutoff analyzer.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Crect x='4' y='18' width='4' height='10' fill='%23ffffff'/%3E%3Crect x='10' y='10' width='4' height='18' fill='%23ffffff'/%3E%3Crect x='16' y='5' width='4' height='23' fill='%23ffffff'/%3E%3Crect x='22' y='14' width='4' height='14' fill='%23ffffff'/%3E%3C/svg%3E">
   <script>
     (function () {
@@ -12,6 +12,11 @@
       try { saved = localStorage.getItem('spectraldiff-theme'); } catch (e) {}
       var pref = (saved === 'light' || saved === 'dark' || saved === 'system') ? saved : 'system';
       document.documentElement.setAttribute('data-theme', pref);
+
+      var savedLang = null;
+      try { savedLang = localStorage.getItem('spectraldiff-lang'); } catch (e) {}
+      var lang = (savedLang === 'en' || savedLang === 'es') ? savedLang : 'es';
+      document.documentElement.setAttribute('lang', lang);
     })();
   </script>
   <link rel="stylesheet" href="css/style.css">
@@ -30,18 +35,25 @@
         </svg>
         <div>
           <h1>SpectralDiff</h1>
-          <p class="subtitle">STFT audio spectrum comparator and cutoff analyzer</p>
+          <p class="subtitle" data-i18n="subtitle">Comparador de espectro de audio STFT y analizador de corte espectral</p>
         </div>
       </div>
 
       <div class="header-controls">
-        <a class="header-link" href="https://github.com/lorenhey/SpectralDiff" target="_blank" rel="noopener">Source on GitHub</a>
-        <div class="theme-control" role="radiogroup" aria-label="Color theme">
-          <span class="theme-label">Theme:</span>
+        <a class="header-link" href="https://github.com/lorenhey/SpectralDiff" target="_blank" rel="noopener" data-i18n="headerSource">Código en GitHub</a>
+        <div class="theme-control" role="radiogroup" aria-label="Idioma" data-i18n-aria="langGroupAria">
+          <span class="theme-label" data-i18n="langLabel">Idioma:</span>
           <div class="theme-group">
-            <button type="button" class="theme-btn" role="radio" aria-checked="true" data-theme-choice="system">System</button>
-            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-choice="dark">Dark</button>
-            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-choice="light">Light</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="true" data-lang-choice="es">ES</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-lang-choice="en">EN</button>
+          </div>
+        </div>
+        <div class="theme-control" role="radiogroup" aria-label="Tema de color" data-i18n-aria="themeGroupAria">
+          <span class="theme-label" data-i18n="themeLabel">Tema:</span>
+          <div class="theme-group">
+            <button type="button" class="theme-btn" role="radio" aria-checked="true" data-theme-choice="system" data-i18n="themeSystem">Sistema</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-choice="dark" data-i18n="themeDark">Oscuro</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-choice="light" data-i18n="themeLight">Claro</button>
           </div>
         </div>
       </div>
@@ -49,52 +61,52 @@
   </header>
 
   <div class="workbench">
-    <aside class="sidebar" aria-label="Controls and measurements">
+    <aside class="sidebar" aria-label="Controles y mediciones" data-i18n-aria="sidebarAria">
 
       <fieldset class="control-box">
-        <legend>Test signal pair (A vs B)</legend>
-        <label for="select-track-preset" class="field-label">Synthetic benchmark case</label>
+        <legend data-i18n="signalPairLegend">Par de señales de prueba (A vs B)</legend>
+        <label for="select-track-preset" class="field-label" data-i18n="presetLabel">Caso sintético de referencia</label>
         <select id="select-track-preset">
-          <option value="mp3_128k">MP3 128 kbps — 16 kHz brickwall cutoff (48 kHz)</option>
-          <option value="fake_hires_upsample">Upsampled CD in 96 kHz container — 22 kHz limit</option>
-          <option value="analog_eq_shelf">High-shelf EQ (+4 dB &gt; 10 kHz) + 50 Hz hum</option>
-          <option value="clipped_master">Hard-clipped limiter (harmonic splatter)</option>
-          <option value="clean">Identical lossless copy (null baseline)</option>
+          <option value="mp3_128k" data-i18n="presetMp3">MP3 128 kbps — corte abrupto en 16 kHz (48 kHz)</option>
+          <option value="fake_hires_upsample" data-i18n="presetUpsample">CD remuestreado en contenedor 96 kHz — límite 22 kHz</option>
+          <option value="analog_eq_shelf" data-i18n="presetEq">EQ high-shelf (+4 dB &gt; 10 kHz) + zumbido de 50 Hz</option>
+          <option value="clipped_master" data-i18n="presetClip">Limitador con recorte duro (dispersión armónica)</option>
+          <option value="clean" data-i18n="presetClean">Copia sin pérdida idéntica (referencia nula)</option>
         </select>
 
         <dl class="stft-params">
-          <div><dt>Window</dt><dd>Hann, N = 512</dd></div>
-          <div><dt>Hop (75% ovlp)</dt><dd>H = 128</dd></div>
-          <div><dt>Freq. bin (Δf)</dt><dd id="val-bin-width">93.75 Hz</dd></div>
-          <div><dt>Window length (T)</dt><dd id="val-win-duration">10.67 ms</dd></div>
+          <div><dt data-i18n="paramWindow">Ventana</dt><dd>Hann, N = 512</dd></div>
+          <div><dt data-i18n="paramHop">Salto (75% solap.)</dt><dd>H = 128</dd></div>
+          <div><dt data-i18n="paramBin">Resolución (Δf)</dt><dd id="val-bin-width">93.75 Hz</dd></div>
+          <div><dt data-i18n="paramWinDur">Duración ventana (T)</dt><dd id="val-win-duration">10.67 ms</dd></div>
         </dl>
       </fieldset>
 
       <section class="sidebar-block" aria-labelledby="heading-measurements">
-        <h2 id="heading-measurements" class="sidebar-heading">Measured parameters</h2>
+        <h2 id="heading-measurements" class="sidebar-heading" data-i18n="headingMeasurements">Parámetros medidos</h2>
         <table class="data-table">
           <tbody>
-            <tr><th scope="row">Sample rate (f<sub>s</sub>)</th><td id="val-sample-rate">48.0 kHz</td></tr>
-            <tr><th scope="row">Nyquist (f<sub>s</sub> / 2)</th><td id="val-nyquist">24.0 kHz</td></tr>
-            <tr><th scope="row">Effective bandwidth</th><td id="val-eff-bw">16.0 kHz</td></tr>
-            <tr><th scope="row">Detected cutoff</th><td id="val-cutoff-freq">16.0 kHz</td></tr>
-            <tr><th scope="row">Cutoff persistence</th><td id="val-cutoff-pers">100%</td></tr>
-            <tr><th scope="row">Align lag (τ*)</th><td id="val-align-lag">0 spl (0.00 ms)</td></tr>
-            <tr><th scope="row">RMS gain delta</th><td id="val-align-gain">+0.00 dB</td></tr>
-            <tr><th scope="row">Signal polarity</th><td id="val-align-pol">+1 (Normal)</td></tr>
+            <tr><th scope="row" data-i18n-html="rowSampleRate">Frec. muestreo (f<sub>s</sub>)</th><td id="val-sample-rate">48.0 kHz</td></tr>
+            <tr><th scope="row" data-i18n-html="rowNyquist">Nyquist (f<sub>s</sub> / 2)</th><td id="val-nyquist">24.0 kHz</td></tr>
+            <tr><th scope="row" data-i18n="rowEffBw">Ancho de banda efectivo</th><td id="val-eff-bw">16.0 kHz</td></tr>
+            <tr><th scope="row" data-i18n="rowCutoff">Corte detectado</th><td id="val-cutoff-freq">16.0 kHz</td></tr>
+            <tr><th scope="row" data-i18n="rowCutoffPers">Persistencia del corte</th><td id="val-cutoff-pers">100%</td></tr>
+            <tr><th scope="row" data-i18n="rowAlignLag">Retardo alineación (τ*)</th><td id="val-align-lag">0 mstr (0.00 ms)</td></tr>
+            <tr><th scope="row" data-i18n="rowAlignGain">Delta de ganancia RMS</th><td id="val-align-gain">+0.00 dB</td></tr>
+            <tr><th scope="row" data-i18n="rowAlignPol">Polaridad de señal</th><td id="val-align-pol">+1 (Normal)</td></tr>
           </tbody>
         </table>
       </section>
 
-      <nav class="sidebar-block" aria-label="Document sections">
-        <h2 class="sidebar-heading">Sections</h2>
+      <nav class="sidebar-block" aria-label="Secciones del documento" data-i18n-aria="sectionsNavAria">
+        <h2 class="sidebar-heading" data-i18n="headingSections">Secciones</h2>
         <ol class="section-index">
-          <li><a href="#sec-evidence">Diagnostic evidence</a></li>
-          <li><a href="#sec-spectrograms">Spectrograms (A, B, B − A)</a></li>
-          <li><a href="#sec-inspector">Instantaneous FFT slice</a></li>
-          <li><a href="#sec-alignment">Cross-correlation alignment</a></li>
-          <li><a href="#sec-report">Technical report &amp; export</a></li>
-          <li><a href="#sec-desktop">Desktop application</a></li>
+          <li><a href="#sec-evidence" data-i18n="navEvidence">Evidencia diagnóstica</a></li>
+          <li><a href="#sec-spectrograms" data-i18n="navSpectrograms">Espectrogramas (A, B, B − A)</a></li>
+          <li><a href="#sec-inspector" data-i18n="navInspector">Corte FFT instantáneo</a></li>
+          <li><a href="#sec-alignment" data-i18n="navAlignment">Alineación por correlación cruzada</a></li>
+          <li><a href="#sec-report" data-i18n="navReport">Informe técnico y exportación</a></li>
+          <li><a href="#sec-desktop" data-i18n="navDesktop">Aplicación de escritorio</a></li>
         </ol>
       </nav>
 
@@ -105,12 +117,12 @@
       <!-- 1. Diagnostic evidence -->
       <section id="sec-evidence" class="panel-section">
         <div class="section-head">
-          <h2>1. Diagnostic evidence</h2>
-          <span class="classification-tag" id="verdict-badge">[LOW-PASS CUTOFF]</span>
+          <h2 data-i18n="sec1Title">1. Evidencia diagnóstica</h2>
+          <span class="classification-tag" id="verdict-badge">[CORTE PASA-BAJOS]</span>
         </div>
-        <h3 class="evidence-headline" id="verdict-title-text">Persistent low-pass cutoff near 16.0 kHz</h3>
+        <h3 class="evidence-headline" id="verdict-title-text">Corte pasa-bajos persistente cerca de 16.0 kHz</h3>
         <p class="evidence-summary" id="verdict-desc-text">
-          Target spectrum drops below the −85 dBFS threshold above 16.0 kHz across 100% of analyzed frames.
+          El espectro objetivo cae por debajo del umbral de −85 dBFS por encima de 16.0 kHz en el 100% de las tramas analizadas.
         </p>
         <ul class="findings-list" id="findings-list"></ul>
       </section>
@@ -118,38 +130,38 @@
       <!-- 2. Spectrograms -->
       <section id="sec-spectrograms" class="panel-section">
         <div class="section-head">
-          <h2>2. Spectrograms and spectral difference</h2>
+          <h2 data-i18n="sec2Title">2. Espectrogramas y diferencia espectral</h2>
           <div class="cursor-status">
-            <span id="cursor-state-text">Cursor: live hover (click any plot to lock time)</span>
-            <button type="button" class="btn btn-inline" id="btn-unlock-cursor" hidden>Unlock</button>
+            <span id="cursor-state-text">Cursor: seguimiento libre (clic en cualquier gráfico para fijar)</span>
+            <button type="button" class="btn btn-inline" id="btn-unlock-cursor" data-i18n="btnUnlock" hidden>Liberar</button>
           </div>
         </div>
 
         <figure class="plot-figure">
-          <figcaption class="plot-caption">
-            <strong>Reference (A)</strong> — Unprocessed source · Magma intensity scale (−100 to −10 dBFS)
+          <figcaption class="plot-caption" data-i18n-html="captionSpecA">
+            <strong>Referencia (A)</strong> — Fuente sin procesar · Escala Magma (−100 a −10 dBFS)
           </figcaption>
           <div class="canvas-frame">
-            <canvas id="canvas-spec-a" aria-label="Reference spectrogram A"></canvas>
+            <canvas id="canvas-spec-a" aria-label="Espectrograma de referencia A" data-i18n-aria="ariaSpecA"></canvas>
           </div>
         </figure>
 
         <div class="dual-plots">
           <figure class="plot-figure">
-            <figcaption class="plot-caption">
-              <strong>Target (B)</strong> — Investigated signal · Magma (−100 to −10 dBFS)
+            <figcaption class="plot-caption" data-i18n-html="captionSpecB">
+              <strong>Objetivo (B)</strong> — Señal analizada · Magma (−100 a −10 dBFS)
             </figcaption>
             <div class="canvas-frame">
-              <canvas id="canvas-spec-b" aria-label="Target spectrogram B"></canvas>
+              <canvas id="canvas-spec-b" aria-label="Espectrograma objetivo B" data-i18n-aria="ariaSpecB"></canvas>
             </div>
           </figure>
 
           <figure class="plot-figure">
-            <figcaption class="plot-caption">
-              <strong>Difference (B − A)</strong> — Blue: −24 dB · Neutral: 0 dB · Red: +24 dB
+            <figcaption class="plot-caption" data-i18n-html="captionSpecDiff">
+              <strong>Diferencia (B − A)</strong> — Azul: −24 dB · Neutro: 0 dB · Rojo: +24 dB
             </figcaption>
             <div class="canvas-frame">
-              <canvas id="canvas-spec-diff" aria-label="Difference spectrogram B minus A"></canvas>
+              <canvas id="canvas-spec-diff" aria-label="Espectrograma de diferencia B menos A" data-i18n-aria="ariaSpecDiff"></canvas>
             </div>
           </figure>
         </div>
@@ -158,23 +170,23 @@
       <!-- 3. Instantaneous FFT Slice -->
       <section id="sec-inspector" class="panel-section">
         <div class="section-head">
-          <h2>3. Instantaneous FFT slice</h2>
-          <span class="section-note" id="insp-slice-meta">Single STFT frame at active time cursor</span>
+          <h2 data-i18n="sec3Title">3. Corte FFT instantáneo</h2>
+          <span class="section-note" id="insp-slice-meta">Trama STFT única en el cursor temporal activo</span>
         </div>
 
         <div class="canvas-frame">
-          <canvas id="canvas-inspector-fft" aria-label="Instantaneous FFT magnitude comparison between A and B"></canvas>
+          <canvas id="canvas-inspector-fft" aria-label="Comparación de magnitud FFT instantánea entre A y B" data-i18n-aria="ariaInspector"></canvas>
         </div>
 
         <div class="table-wrap">
-          <table class="readout-table" aria-label="Crosshair spectral readout">
+          <table class="readout-table" aria-label="Lectura espectral en el cursor" data-i18n-aria="ariaReadoutTable">
             <thead>
               <tr>
-                <th scope="col">Time (frame)</th>
-                <th scope="col">Frequency</th>
-                <th scope="col">Reference (A)</th>
-                <th scope="col">Target (B)</th>
-                <th scope="col">Delta (B − A)</th>
+                <th scope="col" data-i18n="colTimeFrame">Tiempo (trama)</th>
+                <th scope="col" data-i18n="colFreq">Frecuencia</th>
+                <th scope="col" data-i18n="colRefA">Referencia (A)</th>
+                <th scope="col" data-i18n="colTgtB">Objetivo (B)</th>
+                <th scope="col" data-i18n="colDelta">Delta (B − A)</th>
               </tr>
             </thead>
             <tbody>
@@ -189,73 +201,73 @@
           </table>
         </div>
 
-        <p class="method-note">
-          <strong>Reading Δ(t, f):</strong> Defined as
-          <code>Δ(t, f) = L<sub>B</sub>(t, f) − L<sub>A</sub>(t, f)</code> in dB.
-          A sustained delta of <code>≤ −60 dB</code> above a fixed frequency is consistent with brickwall low-pass filtering or lossy codec truncation; positive deltas in upper bands reflect shelving equalization or nonlinear harmonic distortion.
+        <p class="method-note" data-i18n-html="methodNoteDelta">
+          <strong>Lectura de Δ(t, f):</strong> Se define como
+          <code>Δ(t, f) = L<sub>B</sub>(t, f) − L<sub>A</sub>(t, f)</code> en dB.
+          Una diferencia sostenida <code>≤ −60 dB</code> por encima de una frecuencia fija es compatible con un filtro pasa-bajos abrupto o truncamiento de un códec con pérdida; las diferencias positivas en bandas altas reflejan ecualización tipo shelf o distorsión armónica no lineal.
         </p>
       </section>
 
       <!-- 4. Cross-Correlation Alignment -->
       <section id="sec-alignment" class="panel-section">
         <div class="section-head">
-          <h2>4. Cross-correlation temporal and gain alignment</h2>
-          <span class="section-note">Time-domain lag, RMS level ratio, and polarity check</span>
+          <h2 data-i18n="sec4Title">4. Alineación temporal y de ganancia por correlación cruzada</h2>
+          <span class="section-note" data-i18n="sec4Note">Retardo en el dominio del tiempo, relación RMS y verificación de polaridad</span>
         </div>
 
         <div class="table-wrap">
-          <table class="readout-table" aria-label="Alignment measurements">
+          <table class="readout-table" aria-label="Mediciones de alineación" data-i18n-aria="ariaAlignTable">
             <thead>
               <tr>
-                <th scope="col">Estimated lag (τ*)</th>
-                <th scope="col">Time offset</th>
-                <th scope="col">RMS gain difference</th>
-                <th scope="col">Detected polarity</th>
-                <th scope="col">Search window</th>
+                <th scope="col" data-i18n="colEstLag">Retardo estimado (τ*)</th>
+                <th scope="col" data-i18n="colTimeOffset">Desplazamiento temporal</th>
+                <th scope="col" data-i18n="colRmsGain">Diferencia de ganancia RMS</th>
+                <th scope="col" data-i18n="colPolarity">Polaridad detectada</th>
+                <th scope="col" data-i18n="colSearchWin">Ventana de búsqueda</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td id="align-table-lag">0 samples</td>
+                <td id="align-table-lag">0 muestras</td>
                 <td id="align-table-ms">0.000 ms</td>
                 <td id="align-table-gain">+0.00 dB</td>
                 <td id="align-table-pol">+1 (Normal)</td>
-                <td>±400 samples (0.5 s slice)</td>
+                <td data-i18n="searchWindowVal">±400 muestras (tramo de 0.5 s)</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="formula-block" aria-label="Discrete cross-correlation formula">
+        <div class="formula-block" aria-label="Fórmula de correlación cruzada discreta" data-i18n-aria="ariaFormula">
           <code>R<sub>xy</sub>(τ) = Σ<sub>n</sub> x[n] · y[n + τ]</code>
         </div>
 
-        <p class="method-note">
-          Before comparing spectra or computing a time-domain residual, target signal <var>B</var> is checked against reference <var>A</var> via discrete cross-correlation. The peak lag <var>τ*</var> detects fixed codec priming delays (such as the 576-sample MP3 encoder delay), inverted polarity (180° phase flip), and RMS loudness offsets.
+        <p class="method-note" data-i18n-html="methodNoteAlign">
+          Antes de comparar espectros o calcular un residuo temporal, la señal objetivo <var>B</var> se contrasta contra la referencia <var>A</var> mediante correlación cruzada discreta. El pico de retardo <var>τ*</var> detecta retardos fijos de inicialización de códecs (como el retardo de 576 muestras del codificador MP3), inversión de polaridad (giro de fase de 180°) y diferencias de nivel RMS.
         </p>
       </section>
 
       <!-- 5. Report & Export -->
       <section id="sec-report" class="panel-section">
         <div class="section-head">
-          <h2>5. Technical report and export</h2>
+          <h2 data-i18n="sec5Title">5. Informe técnico y exportación</h2>
           <div class="action-bar">
-            <button type="button" class="btn" id="btn-copy-report">Copy Markdown</button>
-            <button type="button" class="btn" id="btn-export-md">Download .md</button>
-            <button type="button" class="btn" id="btn-export-json">Download .json</button>
+            <button type="button" class="btn" id="btn-copy-report" data-i18n="btnCopyReport">Copiar Markdown</button>
+            <button type="button" class="btn" id="btn-export-md" data-i18n="btnExportMd">Descargar .md</button>
+            <button type="button" class="btn" id="btn-export-json" data-i18n="btnExportJson">Descargar .json</button>
           </div>
         </div>
-        <label for="report-text-area" class="sr-only">Generated technical report</label>
+        <label for="report-text-area" class="sr-only" data-i18n="reportAreaLabel">Informe técnico generado</label>
         <textarea id="report-text-area" rows="16" readonly spellcheck="false"></textarea>
       </section>
 
       <!-- 6. Desktop Application -->
       <section id="sec-desktop" class="panel-section">
         <div class="section-head">
-          <h2>6. Desktop application (local audio files)</h2>
+          <h2 data-i18n="sec6Title">6. Aplicación de escritorio (archivos de audio locales)</h2>
         </div>
-        <p class="method-note">
-          This browser workbench runs the standalone JavaScript STFT engine (<code>js/spectral-engine.js</code>) entirely offline against deterministic synthetic test pairs. To inspect local WAV, FLAC, MP3, OGG, or AIFF recordings directly from disk with multi-resolution PyQtGraph plotting and residual null testing, run the Python desktop application from the repository:
+        <p class="method-note" data-i18n-html="desktopNote">
+          Este banco de trabajo en navegador ejecuta el motor STFT autónomo en JavaScript (<code>js/spectral-engine.js</code>) completamente sin conexión sobre pares sintéticos deterministas. Para inspeccionar grabaciones locales WAV, FLAC, MP3, OGG o AIFF directamente desde disco con gráficos multirresolución en PyQtGraph y pruebas de anulación de residuo, ejecutá la aplicación de escritorio en Python desde el repositorio:
         </p>
         <pre class="code-snippet"><code>pip install -r requirements.txt
 python spectraldiff/main.py</code></pre>
@@ -266,13 +278,13 @@ python spectraldiff/main.py</code></pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>
-        <strong>SpectralDiff</strong> — Original code, tests, synthetic fixtures, documentation, and web interface dedicated to the
-        <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">Public Domain (CC0 1.0 Universal)</a>.
-        See <a href="LICENSE">LICENSE</a>.
+      <p data-i18n-html="footerPrimary">
+        <strong>SpectralDiff</strong> — Código original, pruebas, archivos sintéticos, documentación e interfaz web dedicados al
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">Dominio Público (CC0 1.0 Universal)</a>.
+        Ver <a href="LICENSE">LICENSE</a>.
       </p>
-      <p class="footer-meta">
-        All calculations run locally in your browser with zero external network requests. External Python dependencies of the desktop client (NumPy, SciPy, SoundFile/libsndfile, Librosa, PyQt6, PyQtGraph, colorcet) remain under their respective licenses.
+      <p class="footer-meta" data-i18n="footerMeta">
+        Todos los cálculos se ejecutan localmente en el navegador sin solicitudes de red externas. Las dependencias Python externas del cliente de escritorio (NumPy, SciPy, SoundFile/libsndfile, Librosa, PyQt6, PyQtGraph, colorcet) conservan sus respectivas licencias.
       </p>
     </div>
   </footer>

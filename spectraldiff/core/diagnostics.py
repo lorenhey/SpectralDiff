@@ -1,3 +1,5 @@
+"""Estimación de ancho de banda efectivo y detección de corte espectral. / Effective bandwidth estimation and spectral cutoff detection."""
+
 import numpy as np
 
 def detect_spectral_cutoff(stft_mag_db, freqs, threshold_db=-90, persistence_ratio=0.9):

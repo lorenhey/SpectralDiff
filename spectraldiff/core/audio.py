@@ -1,3 +1,5 @@
+"""Carga de archivos de audio, canales Mid/Side y hash SHA-256. / Audio file loading, Mid/Side channels, and SHA-256 hashing."""
+
 import soundfile as sf
 import numpy as np
 import os

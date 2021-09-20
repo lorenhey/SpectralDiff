@@ -1,7 +1,6 @@
 /**
- * spectral-engine.js - SpectralDiff Core Diagnostic & DSP Engine v2.0.0
+ * spectral-engine.js - SpectralDiff Core Diagnostic & DSP Engine v0.8.0
  * Pure JavaScript, offline-capable, high-performance FFT & STFT spectral comparator.
- * Author: Loren (lorenhey)
  */
 
 (function (root, factory) {

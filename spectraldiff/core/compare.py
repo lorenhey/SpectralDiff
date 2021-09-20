@@ -1,3 +1,5 @@
+"""Alineación por correlación cruzada, espectrograma de diferencia y residuo temporal. / Cross-correlation alignment, difference spectrogram, and time-domain residual."""
+
 import numpy as np
 from scipy.signal import correlate
 
