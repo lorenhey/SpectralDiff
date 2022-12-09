@@ -3,48 +3,66 @@
 > **See what changed in the sound.**
 > A spectral microscope for audio.
 
-🌐 **Live Interactive Workbench v2.0.0**: [https://lorenhey.github.io/SpectralDiff/](https://lorenhey.github.io/SpectralDiff/)
+**Browser Workbench (offline-capable):** [https://lorenhey.github.io/SpectralDiff/](https://lorenhey.github.io/SpectralDiff/)
 
-SpectralDiff is a professional desktop tool for musicians, audio engineers, and researchers to visualize, inspect, and quantitatively compare the spectral content of audio files.
+SpectralDiff is a tool for musicians, audio engineers, and researchers to visualize, inspect, and quantitatively compare the spectral content of audio signals.
 
-While standard spectrogram tools like Spek simply show you the spectrum, SpectralDiff lets you **investigate** it.
+While standard spectrogram viewers like Spek show the spectrum of a single file, SpectralDiff focuses on **comparison and measurable evidence**: STFT difference spectrograms, instantaneous FFT slices, cross-correlation alignment, and cutoff persistence diagnostics.
 
-## Features
+## Browser Workbench vs Desktop Application
 
-- **High-Performance Spectrogram**: Fast, native rendering of STFT using NumPy and PyQtGraph.
-- **FFT Inspector**: Hover over any point in time to instantly see the exact FFT frame, resolving the actual frequencies and DBFS levels present at that millisecond.
-- **A/B Comparison**: Load an original master and a remaster, a FLAC and an MP3, or two different codecs. SpectralDiff will attempt to automatically align them in time and gain, and then compute the exact difference.
-- **Difference Spectrogram**: Visualize `A - B` to immediately spot where a codec threw away information or where an EQ shelf was applied.
-- **Quantitative Diagnostics**:
-    - **Effective Bandwidth**: Determines where the actual audio energy ends.
-    - **Cutoff Detection**: Identifies steep brickwall cutoffs often caused by lossy compression.
-    - **Lossy Source Detection**: Employs heuristics to detect if a "lossless" FLAC was transcoded from an MP3.
+- **Browser Workbench (`index.html`, `css/style.css`, `js/`)**: Pure HTML, CSS, and JavaScript with zero external CDN dependencies. Runs `js/spectral-engine.js` locally in the browser against deterministic synthetic A/B benchmark pairs (MP3 128 kbps cutoff, 96 kHz upsampled CD, high-shelf EQ + 50 Hz hum, hard-clipped limiter, and lossless null baseline), displaying Reference (A), Target (B), and Difference (B − A) spectrograms, a synchronized instantaneous FFT slice, cross-correlation lag/gain/polarity readouts, and Markdown/JSON report export. Supports `System` (default), `Dark`, and `Light` themes.
+- **Desktop Application (`spectraldiff/`)**: Python 3 + PyQt6 + PyQtGraph client for loading local audio files (WAV, FLAC, OGG, MP3, AIFF via `soundfile`) with OpenGL-accelerated spectrograms, A/B cross-correlation alignment, residual null calculation, average/peak spectrum plots, and cutoff heuristics.
 
-## Why SpectralDiff?
+## Core Capabilities
 
-When analyzing audio, you often want to know what changed. Is this Hi-Res file actually just upsampled from 44.1kHz? Did the streaming service's transcoder alter the high frequencies? What exactly did that analog mastering chain do to the frequency response?
+- **STFT Spectrograms**: Windowed Short-Time Fourier Transform normalized to dBFS with calibrated frequency/time axes and intensity scale bars.
+- **Instantaneous FFT Slice Inspector**: Scrub over any spectrogram to inspect the exact STFT frame magnitude curve for Reference (A) and Target (B), with click-to-lock cursor readout.
+- **A/B Cross-Correlation Alignment**: Estimates sample lag, RMS gain difference, and polarity inversion before spectral comparison or residual computation.
+- **Difference Spectrogram (B − A)**: Diverging scale highlighting attenuated bands, boosted shelving, and harmonic splatter.
+- **Quantitative Diagnostics (Evidence over Verdict)**:
+  - **Effective Bandwidth**: Highest frequency bin with energy above the noise floor threshold.
+  - **Persistent Cutoff Detection**: Measures cutoff frequency and per-frame persistence rather than issuing opaque quality scores.
 
-SpectralDiff gives you the evidence you need to answer these questions without relying on subjective listening alone or trusting opaque "quality score" algorithms.
-
-## Building and Running
+## Running the Desktop Application
 
 ### Prerequisites
 - Python 3.10+
-- `pip install pyqt6 pyqtgraph numpy scipy soundfile librosa`
+- Install dependencies:
 
-### Running
+```bash
+pip install -r requirements.txt
+```
+
+### Launch
+
 ```bash
 python spectraldiff/main.py
 ```
 
+## Running Tests
+
+```bash
+# Python DSP tests
+PYTHONPATH=. python -m unittest discover tests
+
+# Browser engine tests (Node.js)
+node tests/test_spectral_engine.js
+```
+
 ## Architecture
 
-SpectralDiff uses a modular design:
-- `core/audio.py`: Handles multi-format audio decoding using `soundfile`.
-- `core/stft.py`: Provides highly optimized Short-Time Fourier Transform processing via `librosa`, properly normalized to dBFS.
-- `core/compare.py`: Employs cross-correlation to align two audio signals with sub-second precision, accounting for delays and gain differences.
-- `core/diagnostics.py`: Statistical algorithms that evaluate the STFT data over time to estimate effective bandwidth and detect persistent cutoffs.
-- `ui/`: Fast OpenGL-accelerated GUI built on PyQt6 and PyQtGraph.
+- `spectraldiff/core/audio.py`: Audio loading and SHA-256 hashing via `soundfile`.
+- `spectraldiff/core/stft.py`: Window-normalized STFT computation via `librosa` and `scipy.signal`.
+- `spectraldiff/core/compare.py`: Cross-correlation alignment, difference spectrogram, and time-domain residual.
+- `spectraldiff/core/diagnostics.py`: Effective bandwidth and persistent cutoff estimation.
+- `spectraldiff/ui/`: Desktop GUI built with PyQt6 and PyQtGraph.
+- `js/spectral-engine.js`, `js/app.js`, `index.html`, `css/style.css`: Standalone browser STFT workbench.
 
-## License
-MIT License
+## Public Domain Dedication (CC0 1.0 Universal)
+
+All original works in this repository — including the Python and JavaScript source code, unit tests, synthetically generated audio test fixtures, documentation, and static web interface — are dedicated to the **Public Domain** under the [CC0 1.0 Universal (CC0 1.0) Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/). See the complete legal text in [LICENSE](LICENSE).
+
+### Scope and External Dependencies
+
+No third-party code, fonts, icons, or copyrighted datasets are embedded or vendored in this repository. External third-party libraries installed separately via package managers (`NumPy`, `SciPy`, `SoundFile`/`libsndfile`, `Librosa`, `PyQt6`, `PyQtGraph`, `colorcet`) and GitHub Actions workflow actions remain subject to their own respective licenses.
